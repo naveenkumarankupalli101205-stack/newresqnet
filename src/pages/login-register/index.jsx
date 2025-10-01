@@ -70,7 +70,7 @@ const LoginRegister = () => {
           <div className="flex items-center justify-between h-16">
             <div 
               className="flex items-center cursor-pointer"
-              onClick={() => navigate('/home-landing')}
+              onClick={() => navigate('/')}
             >
               <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center mr-3">
                 <Icon name="Shield" size={20} color="white" strokeWidth={2.5} />
@@ -79,7 +79,7 @@ const LoginRegister = () => {
             </div>
             
             <button
-              onClick={() => navigate('/home-landing')}
+              onClick={() => navigate('/')}
               className="flex items-center text-sm text-muted-foreground hover:text-foreground transition-colors duration-150"
             >
               <Icon name="ArrowLeft" size={16} className="mr-1" />
@@ -168,7 +168,7 @@ const LoginRegister = () => {
               <h3 className="font-semibold text-foreground mb-4">Quick Links</h3>
               <div className="space-y-2">
                 <button 
-                  onClick={() => navigate('/home-landing')}
+                  onClick={() => navigate('/')}
                   className="block text-sm text-muted-foreground hover:text-foreground transition-colors duration-150"
                 >
                   Home

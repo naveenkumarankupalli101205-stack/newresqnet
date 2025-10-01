@@ -111,6 +111,14 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION public.get_my_role()
+RETURNS public.user_role
+LANGUAGE sql STABLE
+SECURITY DEFINER
+AS $$
+  SELECT role FROM public.user_profiles WHERE id = auth.uid();
+$$;
+
 CREATE OR REPLACE FUNCTION public.get_nearby_volunteers(
     alert_lat DECIMAL,
     alert_lng DECIMAL,
@@ -182,11 +190,8 @@ ON public.user_profiles
 FOR SELECT
 TO authenticated
 USING (
-    role = 'volunteer' 
-    AND EXISTS (
-        SELECT 1 FROM public.user_profiles up 
-        WHERE up.id = auth.uid() AND up.role IN ('volunteer', 'admin')
-    )
+    role = 'volunteer'
+    AND public.get_my_role() IN ('volunteer', 'admin')
 );
 
 -- Pattern 2: Simple user ownership for emergency_alerts
@@ -203,10 +208,7 @@ ON public.emergency_alerts
 FOR SELECT
 TO authenticated
 USING (
-    EXISTS (
-        SELECT 1 FROM public.user_profiles up 
-        WHERE up.id = auth.uid() AND up.role IN ('volunteer', 'admin')
-    )
+    public.get_my_role() IN ('volunteer', 'admin')
 );
 
 -- Pattern 2: Simple user ownership for alert_responses

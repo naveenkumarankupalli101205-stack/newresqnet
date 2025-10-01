@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import Input from '../../../components/ui/Input';
 import Button from '../../../components/ui/Button';
-import Select from '../../../components/ui/Select';
 import { Checkbox } from '../../../components/ui/Checkbox';
 import Icon from '../../../components/AppIcon';
 
@@ -21,11 +20,9 @@ const RegisterForm = ({ onSuccess = () => {} }) => {
   });
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+  const [isSignUpSuccess, setIsSignUpSuccess] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
 
-  const roleOptions = [
-    { value: 'victim', label: 'I need emergency assistance' },
-    { value: 'volunteer', label: 'I want to help others in emergencies' }
-  ];
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e?.target;
@@ -49,13 +46,13 @@ const RegisterForm = ({ onSuccess = () => {} }) => {
 
     if (!formData?.email?.trim()) {
       newErrors.email = 'Email is required';
-    } else if (!/\S+@\S+\.\S+/?.test(formData?.email)) {
+    } else if (!/\S+@\S+\.\S+/.test(formData?.email)) {
       newErrors.email = 'Please enter a valid email address';
     }
 
     if (!formData?.phone?.trim()) {
       newErrors.phone = 'Phone number is required';
-    } else if (!/^\+?[\d\s\-\(\)]{10,}$/?.test(formData?.phone?.replace(/\s/g, ''))) {
+    } else if (!/^\+?[\d\s\-\(\)]{10,}$/.test(formData?.phone?.replace(/\s/g, ''))) {
       newErrors.phone = 'Please enter a valid phone number';
     }
 
@@ -84,6 +81,7 @@ const RegisterForm = ({ onSuccess = () => {} }) => {
 
     setIsLoading(true);
     setErrors({});
+    setSuccessMessage('');
 
     try {
       const { data, error } = await signUp(
@@ -115,16 +113,8 @@ const RegisterForm = ({ onSuccess = () => {} }) => {
 
       if (data?.user) {
         onSuccess(data?.user);
-        
-        // Show success message or navigate
-        alert('Registration successful! Please check your email to confirm your account.');
-        
-        // Navigate to appropriate dashboard
-        if (formData?.role === 'victim') {
-          navigate('/victim-dashboard');
-        } else {
-          navigate('/volunteer-dashboard');
-        }
+        setIsSignUpSuccess(true);
+        setSuccessMessage(`A verification email has been sent to ${formData.email}. Please check your inbox to complete your registration.`);
       }
 
     } catch (error) {
@@ -135,6 +125,29 @@ const RegisterForm = ({ onSuccess = () => {} }) => {
       setIsLoading(false);
     }
   };
+
+  if (isSignUpSuccess) {
+    return (
+      <div className="p-6 bg-card border border-border rounded-lg text-center">
+        <Icon name="MailCheck" size={48} className="text-success mx-auto mb-4" />
+        <h3 className="text-xl font-semibold text-foreground mb-2">
+          Please check your email
+        </h3>
+        <p className="text-muted-foreground">
+          {successMessage}
+        </p>
+        <Button
+          onClick={() => {
+            const loginTab = document.querySelector('[data-tab="login"]');
+            if (loginTab) loginTab.click();
+          }}
+          className="mt-6 w-full"
+        >
+          Back to Sign In
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -184,16 +197,6 @@ const RegisterForm = ({ onSuccess = () => {} }) => {
           error={errors?.phone}
           required
           className="w-full"
-        />
-
-        <Select
-          label="I want to:"
-          name="role"
-          value={formData?.role}
-          onChange={handleInputChange}
-          options={roleOptions}
-          error={errors?.role}
-          required
         />
 
         <Input

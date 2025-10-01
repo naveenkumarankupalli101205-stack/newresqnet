@@ -1,114 +1,66 @@
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/ui/Header';
 import ProfileHeader from './components/ProfileHeader';
 import PersonalInfoForm from './components/PersonalInfoForm';
 import EmergencyContactsSection from './components/EmergencyContactsSection';
-import LocationPreferences from './components/LocationPreferences';
-import SafetySettings from './components/SafetySettings';
-import AccountSecurity from './components/AccountSecurity';
-import NotificationPreferences from './components/NotificationPreferences';
 import Button from '../../components/ui/Button';
 import Icon from '../../components/AppIcon';
+import { getSession, getUserProfile, updateUserProfile, getEmergencyContacts, saveEmergencyContacts } from '../../services/userService';
+import { supabase } from '../../lib/supabase';
 
 const UserProfile = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('personal');
-  const [user, setUser] = useState({
-    id: 1,
-    name: "Sarah Johnson",
-    email: "sarah.johnson@email.com",
-    phone: "+1 (555) 123-4567",
-    address: "123 Oak Street, Springfield, IL 62701",
-    dateOfBirth: "1990-05-15",
-    emergencyMedicalInfo: "Type 1 Diabetes, carries insulin pen",
-    role: "victim",
-    verified: true,
-    avatar: "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face",
-    stats: {
-      totalAlerts: 3,
-      responseTime: "4 min",
-      trustScore: 95
-    }
-  });
-
-  const [emergencyContacts, setEmergencyContacts] = useState([
-    {
-      id: 1,
-      name: "Michael Johnson",
-      relationship: "spouse",
-      phone: "+1 (555) 987-6543",
-      isPrimary: true
-    },
-    {
-      id: 2,
-      name: "Emma Johnson",
-      relationship: "parent",
-      phone: "+1 (555) 456-7890",
-      isPrimary: false
-    }
-  ]);
-
-  const [locationPreferences, setLocationPreferences] = useState({
-    notificationRadius: 2,
-    shareLocationWithVolunteers: true,
-    shareLocationWithContacts: true,
-    allowLocationHistory: false,
-    preciseLocation: true,
-    locationUpdateFrequency: 'realtime'
-  });
-
-  const [safetySettings, setSafetySettings] = useState({
-    availableHours: { start: '08:00', end: '22:00' },
-    availableDays: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'],
-    emergencyTypes: ['medical', 'fire', 'accident', 'security'],
-    alertFrequency: 'all',
-    autoResponse: false,
-    silentHours: { enabled: true, start: '22:00', end: '08:00' }
-  });
-
-  const [securitySettings, setSecuritySettings] = useState({
-    twoFactorEnabled: false,
-    lastPasswordChange: "2 months ago"
-  });
-
-  const [notificationPreferences, setNotificationPreferences] = useState({
-    emergencyAlerts: true,
-    volunteerResponses: true,
-    statusUpdates: true,
-    communityNews: false,
-    soundEnabled: true,
-    vibrationEnabled: true,
-    emailNotifications: true,
-    smsNotifications: false,
-    pushNotifications: true,
-    alertSound: 'emergency',
-    quietHours: { enabled: true, start: '22:00', end: '08:00' }
-  });
-
+  const [user, setUser] = useState(null);
+  const [emergencyContacts, setEmergencyContacts] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
+  const [session, setSession] = useState(null);
+
+  useEffect(() => {
+    const fetchSession = async () => {
+        const currentSession = await getSession();
+        setSession(currentSession);
+    };
+
+    fetchSession();
+
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        setSession(session);
+      }
+    );
+
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      if (session?.user) {
+        const profile = await getUserProfile(session.user.id);
+        setUser(profile);
+        const contacts = await getEmergencyContacts(session.user.id);
+        setEmergencyContacts(contacts);
+      }
+    };
+
+    fetchUserData();
+  }, [session]);
 
   const tabs = [
     { id: 'personal', label: 'Personal Info', icon: 'User' },
     { id: 'contacts', label: 'Emergency Contacts', icon: 'Phone' },
-    { id: 'location', label: 'Location & Privacy', icon: 'MapPin' },
-    { id: 'safety', label: 'Safety Settings', icon: 'Shield' },
-    { id: 'security', label: 'Account Security', icon: 'Lock' },
-    { id: 'notifications', label: 'Notifications', icon: 'Bell' }
   ];
-
-  useEffect(() => {
-    // Request notification permission if not already granted
-    if ('Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission();
-    }
-  }, []);
 
   const handleRoleSwitch = async () => {
     setIsSaving(true);
     try {
       const newRole = user?.role === 'victim' ? 'volunteer' : 'victim';
-      setUser(prev => ({ ...prev, role: newRole }));
+      const updatedProfile = await updateUserProfile(user.id, { role: newRole });
+      setUser(updatedProfile);
       
       // Navigate to appropriate dashboard
       setTimeout(() => {
@@ -124,9 +76,14 @@ const UserProfile = () => {
   const handlePersonalInfoSave = async (formData) => {
     setIsSaving(true);
     try {
-      setUser(prev => ({ ...prev, ...formData }));
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
+        const { name, phone, address, ...rest } = formData;
+        const updates = {
+            full_name: name,
+            phone,
+            address,
+        };
+      const updatedProfile = await updateUserProfile(user.id, updates);
+      setUser(updatedProfile);
     } catch (error) {
       console.error('Failed to save personal info:', error);
       throw error;
@@ -138,9 +95,8 @@ const UserProfile = () => {
   const handleEmergencyContactsSave = async (contacts) => {
     setIsSaving(true);
     try {
-      setEmergencyContacts(contacts);
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      const savedContacts = await saveEmergencyContacts(user.id, contacts);
+      setEmergencyContacts(savedContacts);
     } catch (error) {
       console.error('Failed to save emergency contacts:', error);
       throw error;
@@ -149,73 +105,10 @@ const UserProfile = () => {
     }
   };
 
-  const handleLocationPreferencesSave = async (preferences) => {
-    setIsSaving(true);
-    try {
-      setLocationPreferences(preferences);
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-    } catch (error) {
-      console.error('Failed to save location preferences:', error);
-      throw error;
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleSafetySettingsSave = async (settings) => {
-    setIsSaving(true);
-    try {
-      setSafetySettings(settings);
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-    } catch (error) {
-      console.error('Failed to save safety settings:', error);
-      throw error;
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleSecuritySave = async (data) => {
-    setIsSaving(true);
-    try {
-      if (data?.type === 'password') {
-        setSecuritySettings(prev => ({
-          ...prev,
-          lastPasswordChange: 'Just now'
-        }));
-      } else if (data?.type === 'twoFactor') {
-        setSecuritySettings(prev => ({
-          ...prev,
-          twoFactorEnabled: data?.enabled
-        }));
-      }
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-    } catch (error) {
-      console.error('Failed to save security settings:', error);
-      throw error;
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleNotificationPreferencesSave = async (preferences) => {
-    setIsSaving(true);
-    try {
-      setNotificationPreferences(preferences);
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-    } catch (error) {
-      console.error('Failed to save notification preferences:', error);
-      throw error;
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
   const renderTabContent = () => {
+    if (!user) {
+        return <div>Loading...</div>;
+    }
     switch (activeTab) {
       case 'personal':
         return (
@@ -229,35 +122,6 @@ const UserProfile = () => {
           <EmergencyContactsSection
             contacts={emergencyContacts}
             onSave={handleEmergencyContactsSave}
-          />
-        );
-      case 'location':
-        return (
-          <LocationPreferences
-            preferences={locationPreferences}
-            onSave={handleLocationPreferencesSave}
-          />
-        );
-      case 'safety':
-        return (
-          <SafetySettings
-            settings={safetySettings}
-            userRole={user?.role}
-            onSave={handleSafetySettingsSave}
-          />
-        );
-      case 'security':
-        return (
-          <AccountSecurity
-            securitySettings={securitySettings}
-            onSave={handleSecuritySave}
-          />
-        );
-      case 'notifications':
-        return (
-          <NotificationPreferences
-            preferences={notificationPreferences}
-            onSave={handleNotificationPreferencesSave}
           />
         );
       default:
@@ -275,11 +139,11 @@ const UserProfile = () => {
       <main className="pt-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Profile Header */}
-          <ProfileHeader
+          { user && <ProfileHeader
             user={user}
             onRoleSwitch={handleRoleSwitch}
             canSwitchRole={true}
-          />
+          /> }
 
           {/* Navigation Tabs */}
           <div className="bg-card rounded-lg border border-border mb-6">

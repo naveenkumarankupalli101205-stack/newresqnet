@@ -12,7 +12,7 @@ const Header = () => {
   const handleSignOut = async () => {
     const { error } = await signOut();
     if (!error) {
-      navigate('/login-register');
+      navigate('/');
     }
   };
 
@@ -74,7 +74,7 @@ const Header = () => {
                   <button
                     onClick={() => navigate('/victim-dashboard')}
                     className={`text-sm font-medium transition-colors ${
-                      location?.pathname === '/victim-dashboard' ?'text-red-600' :'text-gray-600 hover:text-gray-900'
+                      location?.pathname === '/victim-dashboard' ? 'text-red-600' : 'text-gray-600 hover:text-gray-900'
                     }`}
                   >
                     Dashboard
@@ -82,7 +82,7 @@ const Header = () => {
                   <button
                     onClick={() => navigate('/alert-history')}
                     className={`text-sm font-medium transition-colors ${
-                      location?.pathname === '/alert-history' ?'text-red-600' :'text-gray-600 hover:text-gray-900'
+                      location?.pathname === '/alert-history' ? 'text-red-600' : 'text-gray-600 hover:text-gray-900'
                     }`}
                   >
                     History
@@ -95,7 +95,7 @@ const Header = () => {
                   <button
                     onClick={() => navigate('/volunteer-dashboard')}
                     className={`text-sm font-medium transition-colors ${
-                      location?.pathname === '/volunteer-dashboard' ?'text-red-600' :'text-gray-600 hover:text-gray-900'
+                      location?.pathname === '/volunteer-dashboard' ? 'text-red-.600' : 'text-gray-600 hover:text-gray-900'
                     }`}
                   >
                     Dashboard
@@ -103,7 +103,7 @@ const Header = () => {
                   <button
                     onClick={() => navigate('/alert-history')}
                     className={`text-sm font-medium transition-colors ${
-                      location?.pathname === '/alert-history' ?'text-red-600' :'text-gray-600 hover:text-gray-900'
+                      location?.pathname === '/alert-history' ? 'text-red-600' : 'text-gray-600 hover:text-gray-900'
                     }`}
                   >
                     Responses
@@ -114,7 +114,7 @@ const Header = () => {
               <button
                 onClick={() => navigate('/user-profile')}
                 className={`text-sm font-medium transition-colors ${
-                  location?.pathname === '/user-profile' ?'text-red-600' :'text-gray-600 hover:text-gray-900'
+                  location?.pathname === '/user-profile' ? 'text-red-600' : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
                 Profile
@@ -125,7 +125,7 @@ const Header = () => {
           {/* User Menu */}
           {loading ? (
             <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse" />
-          ) : user && userProfile ? (
+          ) : user ? (
             <div className="flex items-center space-x-3">
               <div className="text-right">
                 <p className="text-sm font-medium text-gray-900">
@@ -163,7 +163,7 @@ const Header = () => {
               onClick={() => navigate('/login-register')}
               variant="default"
             >
-              Sign In
+              Sign In / Register
             </Button>
           )}
         </div>

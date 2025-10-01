@@ -204,14 +204,6 @@ const VictimDashboard = () => {
                 />
               </div>
 
-              {/* Emergency Map */}
-              <EmergencyMapView
-                userLocation={userLocation}
-                nearbyVolunteers={nearbyVolunteers}
-                onLocationUpdate={handleLocationUpdate}
-                isEmergencyActive={isEmergencyActive}
-              />
-
               {/* SOS Button - Desktop */}
               <div className="hidden lg:block">
                 <div className="bg-card border border-border rounded-lg p-6 text-center">
@@ -235,6 +227,14 @@ const VictimDashboard = () => {
                   />
                 </div>
               </div>
+
+              {/* Emergency Map */}
+              <EmergencyMapView
+                userLocation={userLocation}
+                nearbyVolunteers={nearbyVolunteers}
+                onLocationUpdate={handleLocationUpdate}
+                isEmergencyActive={isEmergencyActive}
+              />
             </div>
 
             {/* Right Column - Status and History */}

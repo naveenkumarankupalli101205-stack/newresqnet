@@ -17,8 +17,7 @@ const Routes = () => {
       <ScrollToTop />
       <RouterRoutes>
         {/* Define your route here */}
-        <Route path="/" element={<AlertHistory />} />
-        <Route path="/home-landing" element={<HomeLanding />} />
+        <Route path="/" element={<HomeLanding />} />
         <Route path="/victim-dashboard" element={<VictimDashboard />} />
         <Route path="/login-register" element={<LoginRegister />} />
         <Route path="/volunteer-dashboard" element={<VolunteerDashboard />} />

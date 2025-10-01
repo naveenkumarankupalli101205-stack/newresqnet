@@ -8,7 +8,7 @@ const EmergencyTypeSelector = ({
 }) => {
   const emergencyTypes = [
     {
-      id: "health",
+      id: "medical",
       label: "Medical Emergency",
       icon: "Heart",
       color: "text-primary",
