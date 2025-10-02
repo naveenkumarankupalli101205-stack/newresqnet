@@ -117,3 +117,29 @@ export const saveEmergencyContacts = async (userId, contacts) => {
 
   return data;
 };
+
+/**
+ * Delete user account and all associated data.
+ * This will delete the user's authentication account and all associated data.
+ * All related data (user profile, emergency contacts, alerts, responses) will be automatically deleted due to CASCADE constraints.
+ * @returns {Promise<{success: boolean, error: object|null}>}
+ */
+export const deleteUserAccount = async () => {
+  try {
+    // Call the database function to delete the user account
+    const { error: deleteError } = await supabase.rpc('delete_user_account');
+
+    if (deleteError) {
+      console.error('Error deleting user account:', deleteError);
+      throw deleteError;
+    }
+
+    // Sign out after deletion
+    await supabase.auth.signOut();
+
+    return { success: true, error: null };
+  } catch (error) {
+    console.error('Error in deleteUserAccount:', error);
+    return { success: false, error };
+  }
+};
